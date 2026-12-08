@@ -14,7 +14,7 @@ function detect(ms){if(!ms.length)return null;const pcs=[...new Set(ms.map(m=>m%
 for(const r of [bass,...pcs.filter(x=>x!=bass)])for(const k of Object.keys(Q))if(pcset(cp(r,k))==key)return{cif:cf(r,k)+(r!=bass?'/'+N[bass]:''),txt:`${P[r]} ${Q[k].n.toLowerCase()}${r!=bass?` com ${P[bass]} no grave`:''}`};return null}
 // ---------- cifras ----------
 const NNm={C:0,D:2,E:4,F:5,G:7,A:9,B:11},pcOf=(l,a)=>(NNm[l]+(a=='#'?1:a=='b'?-1:0)+12)%12;
-const CQ={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],'7M':[0,4,7,11],m7:[0,3,7,10],dim:[0,3,6],'°':[0,3,6],aug:[0,4,8],'+':[0,4,8],sus4:[0,5,7],sus:[0,5,7],sus2:[0,2,7],add9:[0,4,7,14],'9':[0,4,7,10,14],m9:[0,3,7,10,14],'6':[0,4,7,9],m6:[0,3,7,9],'5':[0,7]};
+const CQ={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],'7M':[0,4,7,11],m7:[0,3,7,10],dim:[0,3,6],'°':[0,3,6],aug:[0,4,8],'+':[0,4,8],sus4:[0,5,7],sus:[0,5,7],sus2:[0,2,7],add9:[0,4,7,14],'9':[0,4,7,10,14],m9:[0,3,7,10,14],'6':[0,4,7,9],m6:[0,3,7,9],'5':[0,7],2:[0,2,4,7]};
 function parseChord(t){const m=/^([A-G])([#b]?)([^\/\s]*)(?:\/([A-G])([#b]?))?$/.exec(t);if(!m)return null;const q=m[3].replace(/\(.*?\)/g,'').replace('maj7','7M').replace('M7','7M'),iv=CQ[q];if(!iv)return null;return{r:pcOf(m[1],m[2]),q,iv,bass:m[4]?pcOf(m[4],m[5]):null}}
 const fmt=(c,n)=>N[(c.r+n+120)%12]+c.q+(c.bass!=null?'/'+N[(c.bass+n+120)%12]:'');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');

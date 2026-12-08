@@ -1,0 +1,17 @@
+TECLADÔ — ATUALIZAÇÃO
+
+- Refinamento visual dos botões, teclado virtual, navegação e cartões.
+- Trilha de missões reorganizada com caminho, nós e personagem junto à etapa atual.
+- Barras de conclusão por nível e tema no Treino.
+- Painel do aluno com configurações recolhidas, confirmação ao trocar o nível e revisão baseada nos erros recentes.
+- Página inicial com informações adicionais compactas.
+- Reconhecimento monofônico de notas pelo microfone usando Web Audio API e processamento local.
+- Integração do reconhecimento em exercícios de notas individuais.
+- Cifras importadas dos PDFs para Até Que o Senhor Venha, Quando Ele Vem, Quão Grande é o Meu Deus e Ousado Amor.
+- Tu És incluída em adaptação simplificada, pois o PDF de origem está identificado como avançado.
+- Removidos links externos de videoaulas.
+
+Limites conhecidos:
+- O detector trabalha com uma nota por vez; acordes simultâneos não estão implementados.
+- A introdução melódica de Ousado Amor não foi programada como sequência tocável; a reprodução atual cobre os acordes.
+- O acesso ao microfone precisa ser validado em instrumentos e microfones reais, em navegador com HTTPS e permissão concedida.
