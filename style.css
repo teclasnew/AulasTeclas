@@ -255,3 +255,31 @@ nav a{flex:none}
  .stop .lab,.stop.l .lab,.stop.r .lab{left:50%;right:auto;top:calc(100% + 8px);transform:translateX(-50%);text-align:center;max-width:46vw}
  .stop:hover .lab{transform:translateX(-50%)}
 }
+
+/* ===== cores suaves por nota ===== */
+:root{--k0:#9DBFB2;--k1:#D9A79A;--k2:#A9B7D6;--k3:#E0C68C;--k4:#BBA6CF;--k5:#8FC3C9}
+.w.k0,.bk.k0{background:var(--k0)}.w.k1,.bk.k1{background:var(--k1)}.w.k2,.bk.k2{background:var(--k2)}.w.k3,.bk.k3{background:var(--k3)}.w.k4,.bk.k4{background:var(--k4)}.w.k5,.bk.k5{background:var(--k5)}
+.w[class*=" k"]{color:#16201d;font-weight:600}.bk[class*=" k"]{outline:2px solid #fffdf8}.w.r[class*=" k"]{box-shadow:inset 0 -6px 0 var(--at)}.bk.r[class*=" k"]{box-shadow:inset 0 -6px 0 #fffdf8}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:var(--k0)}.dot.k1{background:var(--k1)}.dot.k2{background:var(--k2)}.dot.k3{background:var(--k3)}
+.w small{display:block;font-size:10px;opacity:.7;font-weight:500}.bk{display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;color:#fff;font-size:11px;font-weight:700}
+/* ===== nome da nota com a letra ===== */
+.nt{display:inline-flex;align-items:baseline;gap:6px;background:color-mix(in srgb,var(--b) 35%,var(--s));border-radius:12px;padding:0 10px;font-weight:700;white-space:nowrap}.nt small{font-weight:500;color:var(--mut);font-size:.62em}
+/* ===== imagens das lições ===== */
+.vis{margin:14px 0;background:var(--bg);border-radius:18px;padding:14px;border:1px solid var(--ln)}.vis figcaption{font-size:15px;color:var(--mut);margin-top:10px}.kb.mini{height:96px;pointer-events:none}
+.snd{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin:6px 0;font-size:14px}.snd i{height:14px;border-radius:9px;width:var(--w);background:linear-gradient(90deg,var(--a),var(--b));animation:grow 1.8s ease-out both}@keyframes grow{from{width:0}}
+.tr{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:18px}.tr .nt{font-size:22px;padding:4px 14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.steps span{padding:4px 12px;border-radius:10px;background:var(--s);border:1px solid var(--ln);font-weight:700}.steps span.st{background:var(--b);color:#16201d}.steps small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.beat{display:flex;gap:16px;justify-content:center}.beat i{width:28px;height:28px;border-radius:50%;background:var(--ln);animation:bt 2s infinite}.beat i:nth-child(2){animation-delay:.5s}.beat i:nth-child(3){animation-delay:1s}.beat i:nth-child(4){animation-delay:1.5s}@keyframes bt{0%,24%{background:var(--at);transform:scale(1.25)}25%,100%{background:var(--ln);transform:scale(1)}}
+/* ===== barra de progresso viva ===== */
+.top .bar{height:22px;border-radius:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 0 2px 5px #0002}
+.top .bar i{position:relative;min-width:22px;border-radius:14px;overflow:hidden;background:linear-gradient(90deg,var(--a),var(--b));transition:width .9s cubic-bezier(.3,1.35,.5,1)}
+.top .bar i::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff3 25%,transparent 25% 50%,#fff3 50% 75%,transparent 75%);background-size:28px 28px;animation:stripe 1s linear infinite}
+.top .bar i::after{content:"";position:absolute;left:8px;right:10px;top:4px;height:5px;border-radius:5px;background:#fff6}@keyframes stripe{to{background-position:28px 0}}
+/* ===== cenário animado dos exercícios ===== */
+#scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#scene i{position:absolute;bottom:-60px;font-style:normal;font-size:var(--s);color:var(--at);opacity:0;animation:rise2 var(--d) linear var(--w) infinite}
+@keyframes rise2{0%{transform:translateY(0) rotate(-10deg);opacity:0}12%{opacity:.22}50%{transform:translateY(-55vh) translateX(24px) rotate(10deg)}88%{opacity:.18}100%{transform:translateY(-115vh) translateX(-18px) rotate(-8deg);opacity:0}}
+#scene .blob{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(40px);opacity:.28;animation:drift 18s ease-in-out infinite alternate}.b1{left:-12vmax;top:-10vmax;background:var(--a)}.b2{right:-14vmax;bottom:-12vmax;background:var(--b);animation-delay:-6s}@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.12)}}
+#scene .staff{position:absolute;left:0;right:0;top:44%;height:68px;opacity:.55;background:repeating-linear-gradient(transparent 0 15px,color-mix(in srgb,var(--at) 24%,transparent) 15px 17px);-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#scene .wave{position:absolute;left:-25%;width:150%;height:150%;top:93%;border-radius:42%;opacity:.14;animation:spin2 26s linear infinite}.w1{background:var(--a)}.w2{background:var(--b);top:96%;opacity:.12;animation-duration:34s;animation-direction:reverse}@keyframes spin2{to{transform:rotate(360deg)}}
+.run{position:relative;z-index:1}

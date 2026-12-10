@@ -17,14 +17,23 @@ const save=()=>{try{localStorage.setItem('tecladoo',JSON.stringify(U))}catch{}};
 let ac,master=null,ped=false,TR=0,mt=null;
 const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac};
 const out=()=>{const c=ctx();if(!master){master=c.createGain();master.gain.value=.9;master.connect(c.destination)}return master};
-function snd(m,t=0,d,v=1){d=d||(ped?5:1.4);const c=ctx(),f=440*2**((m+TR-69)/12),s=c.currentTime+t,dst=out();[['triangle',1,.2],['sine',2,.05]].forEach(([ty,k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*k;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(a*v,s+.012);g.gain.exponentialRampToValueAtTime(.0005,s+d);o.connect(g).connect(dst);o.start(s);o.stop(s+d+.05)});if(window.MIC)MIC.suppress(t+Math.min(d,2)+.15)}
+function snd(m,t=0,d,v=1){d=d||(ped?5:1.6);const c=ctx(),mm=m+TR,s=c.currentTime+t,dst=out();let b=null;for(const k in SMP)if(b==null||Math.abs(k-mm)<Math.abs(b-mm))b=+k;
+if(b!=null){const o=c.createBufferSource(),g=c.createGain(),L=Math.max(d,.5),a=.9*v*(mm>84?.7:1);o.buffer=SMP[b];o.playbackRate.value=2**((mm-b)/12);g.gain.setValueAtTime(a,s);g.gain.setValueAtTime(a,s+L-.45);g.gain.linearRampToValueAtTime(0,s+L);o.connect(g).connect(dst);o.start(s);o.stop(s+L+.05)}else synth(mm,s,d,v,c,dst);
+if(window.MIC)MIC.suppress(t+Math.min(d,2)+.15)}
+// piano de verdade: baixa amostras de piano acústico (Salamander) e, enquanto não chegam ou sem internet, usa um piano sintetizado
+const SMP={};let smpLoad=0;const SB={A:9,C:0,Ds:3,Fs:6};
+function loadSamples(){if(smpLoad||!window.fetch)return;smpLoad=1;let c;try{c=ctx()}catch{return}for(let o=1;o<=7;o++)for(const n in SB){const m=12*(o+1)+SB[n];if(m<33||m>96)continue;
+ fetch(`https://tonejs.github.io/audio/salamander/${n}${o}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(d=>{SMP[m]=d}).catch(()=>{})}}
+function synth(mm,s,d,v,c,dst){const f=440*2**((mm-69)/12),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(f*7,9000);lp.connect(dst);
+[[1,.5,1],[2,.28,.7],[3,.16,.5],[4,.1,.35],[5,.06,.25],[6,.04,.18]].forEach(([k,a,dk])=>[-1.3,1.3].forEach(dt=>{const o=c.createOscillator(),g=c.createGain(),L=d*dk+.15;o.frequency.value=f*k*(1+k*k*.0002);o.detune.value=dt;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(a*v*.2,s+.004);g.gain.exponentialRampToValueAtTime(.0004,s+L);o.connect(g).connect(lp);o.start(s);o.stop(s+L+.05)}));
+const n=c.createBufferSource(),b=c.createBuffer(1,2205,c.sampleRate),x=b.getChannelData(0),ng=c.createGain();for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;n.buffer=b;ng.gain.value=.12*v;n.connect(ng).connect(lp);n.start(s)}
 const hush=()=>{if(master){try{master.disconnect()}catch{}master=null}};
 const play=(ms,arp)=>ms.forEach((m,i)=>snd(m,arp?i*.3:0));
 function click(t){const c=ctx(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type='square';o.frequency.value=1100;g.gain.setValueAtTime(.06,s);g.gain.exponentialRampToValueAtTime(.001,s+.05);o.connect(g).connect(out());o.start(s);o.stop(s+.06)}
 // ---------- teclado virtual ----------
-function piano(el,o){const W=[],B=[];for(let m=o.lo;m<=o.hi;m++)([1,3,6,8,10].includes(m%12)?B:W).push(m);const w=100/W.length,cl=m=>o.hl&&o.hl[m]||'';
-el.className='kb';el.style.minWidth=W.length*(o.min||34)+'px';
-el.innerHTML='<div class="ws">'+W.map(m=>`<button class="w ${cl(m)}" data-m="${m}" title="${P[m%12]}">${o.lab&&o.lab(m)||''}</button>`).join('')+'</div>'+B.map(m=>`<button class="bk ${cl(m)}" data-m="${m}" title="${P[m%12]}" style="left:${(W.filter(x=>x<m).length-.3)*w}%;width:${w*.6}%"></button>`).join('');
+function kbs(o){const W=[],B=[];for(let m=o.lo;m<=o.hi;m++)([1,3,6,8,10].includes(m%12)?B:W).push(m);const w=100/W.length,cl=m=>o.hl&&o.hl[m]||'';
+return '<div class="ws">'+W.map(m=>`<button class="w ${cl(m)}" data-m="${m}" title="${P[m%12]}">${o.lab&&o.lab(m)||''}</button>`).join('')+'</div>'+B.map(m=>`<button class="bk ${cl(m)}" data-m="${m}" title="${P[m%12]}" style="left:${(W.filter(x=>x<m).length-.3)*w}%;width:${w*.6}%">${o.bl&&o.bl(m)||''}</button>`).join('')}
+function piano(el,o){const nw=[...Array(o.hi-o.lo+1)].filter((_,i)=>![1,3,6,8,10].includes((o.lo+i)%12)).length;el.className='kb';el.style.minWidth=nw*(o.min||34)+'px';el.innerHTML=kbs(o);
 el.onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=+b.dataset.m;snd(m);o.on&&o.on(m)}}}
 const kbHTML='<div class="kbw"><div id="kb"></div></div>';
 const C=(k,items,cur)=>'<div class="chips">'+items.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${v==cur?'on':''}">${l}</button>`).join('')+'</div>';
@@ -40,3 +49,7 @@ const avH=()=>`<span class="av">${U.photo?`<img src="${U.photo}" alt="">`:U.av}<
 const RK=[[0,'Semente'],[100,'Aprendiz'],[300,'Músico'],[700,'Mestre'],[1500,'Maestro']];
 const rank=p=>{let i=0;RK.forEach((r,k)=>{if(p>=r[0])i=k});const n=RK[i+1];return{n:RK[i][1],nx:n,pct:n?(p-RK[i][0])/(n[0]-RK[i][0])*100:100}};
 function hdr(){const e=$('#me');if(e)e.innerHTML=avH()+`<span>⭐ ${U.pts}</span>`}
+
+// cada nota selecionada ganha uma cor suave (6 tons) para não embolar quando há notas vizinhas
+const hlc=(ns,rp)=>{const o={};[...new Set(ns)].sort((a,b)=>a-b).forEach((m,i)=>o[m]='k'+i%6+(m%12==rp?' r':''));return o};
+setTimeout(loadSamples,400);

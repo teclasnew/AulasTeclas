@@ -18,5 +18,8 @@ O progresso, as cifras e as dúvidas ficam salvos no navegador de cada pessoa.
 - Acordes: a lista `ANALYZERS` em `mic.js` está pronta para receber um analisador de acordes separado, sem mexer no de notas.
 - O microfone só funciona em https (GitHub Pages) ou localhost.
 
+## Som do teclado
+- `base.js` baixa amostras de piano acústico (Salamander, de tonejs.github.io) ao abrir o site. Enquanto não chegam, ou sem internet, toca um piano sintetizado.
+
 ## Músicas
 - `musicas.js` — cifras prontas (transcritas dos PDFs) e introduções. Na cifra, `2` = sus2 (F2 = Fá Sol Dó) e `4` = sus4, como no material de extensões.
